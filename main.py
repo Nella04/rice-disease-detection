@@ -1,5 +1,6 @@
 
 import io
+import os
 import torch
 import torch.nn as nn
 from torchvision import models, transforms
@@ -22,20 +23,22 @@ model = models.resnet18(weights=None)
 num_features = model.fc.in_features
 model.fc = nn.Linear(num_features, len(class_names))
 
-# Charger les poids entraînés lors de l'Étape 1
-MODEL_PATH = "/content/model.pth"
+# --- CHEMIN DYNAMIQUE ---
+# Cherche model.pth dans le dossier courant, sinon dans /content/model.pth
+MODEL_PATH = "model.pth" if os.path.exists("model.pth") else "/content/model.pth"
+
 model.load_state_dict(torch.load(MODEL_PATH, map_location=device))
 model.to(device)
 model.eval() # Mode évaluation
 
-# 3. Définir les transformations d'image (Identiques à la validation de l'Étape 1)
+# 3. Définir les transformations d'image
 transform = transforms.Compose([
     transforms.Resize((224, 224)),
     transforms.ToTensor(),
     transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
 ])
 
-# 4. Route racine (Vérification que l'API fonctionne)
+# 4. Route racine
 @app.get("/")
 def read_root():
     return {"status": "online", "message": "API de détection de maladie du riz opérationnelle!"}
@@ -44,14 +47,11 @@ def read_root():
 @app.post("/predict")
 async def predict(file: UploadFile = File(...)):
     try:
-        # Lire les octets de l'image envoyée
         contents = await file.read()
         image = Image.open(io.BytesIO(contents)).convert('RGB')
         
-        # Appliquer les transformations
         tensor_image = transform(image).unsqueeze(0).to(device)
         
-        # Prédire avec le modèle
         with torch.no_grad():
             outputs = model(tensor_image)
             probabilities = torch.nn.functional.softmax(outputs[0], dim=0)
