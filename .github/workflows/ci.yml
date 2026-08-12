@@ -1,7 +1,6 @@
 
-name: MLOps CI Pipeline - Rice Disease Detection
+name: MLOps CI/CD Pipeline - Rice Disease Detection
 
-# Déclencher le pipeline à chaque 'push' sur la branche main
 on:
   push:
     branches: [ "main" ]
@@ -9,11 +8,11 @@ on:
     branches: [ "main" ]
 
 jobs:
-  test-and-validate:
+  test-and-build:
     runs-on: ubuntu-latest
 
     steps:
-    - name: 1. Récupérer le code du dépôt Git
+    - name: 1. Récupérer le code
       uses: actions/checkout@v3
 
     - name: 2. Configurer Python
@@ -21,11 +20,19 @@ jobs:
       with:
         python-version: '3.10'
 
-    - name: 3. Installer les dépendances
+    - name: 3. Installer les dépendances et tester avec Pytest
       run: |
         python -m pip install --upgrade pip
         pip install -r requirements.txt
-
-    - name: 4. Exécuter les tests automatisés (Pytest)
-      run: |
         pytest test_main.py
+
+    - name: 4. Configuration de Docker Buildx
+      uses: docker/setup-buildx-action@v2
+
+    - name: 5. Tester la construction de l'image Docker (Build)
+      uses: docker/build-push-action@v4
+      with:
+        context: .
+        file: ./Dockerfile
+        push: false
+        tags: rice-disease-api:latest
