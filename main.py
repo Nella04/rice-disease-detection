@@ -1,0 +1,71 @@
+
+import io
+import torch
+import torch.nn as nn
+from torchvision import models, transforms
+from PIL import Image
+from fastapi import FastAPI, File, UploadFile
+from fastapi.responses import JSONResponse
+
+# 1. Initialiser l'application FastAPI
+app = FastAPI(
+    title="API de Détection de la Pyriculariose du Riz",
+    description="API MLOps pour identifier la maladie de la Pyriculariose sur les feuilles de riz à partir d'une photo."
+)
+
+# 2. Définir les classes et l'architecture du modèle
+class_names = ['pyriculariose', 'saine']
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+# Reconstruire la structure de ResNet18
+model = models.resnet18(weights=None)
+num_features = model.fc.in_features
+model.fc = nn.Linear(num_features, len(class_names))
+
+# Charger les poids entraînés lors de l'Étape 1
+MODEL_PATH = "/content/model.pth"
+model.load_state_dict(torch.load(MODEL_PATH, map_location=device))
+model.to(device)
+model.eval() # Mode évaluation
+
+# 3. Définir les transformations d'image (Identiques à la validation de l'Étape 1)
+transform = transforms.Compose([
+    transforms.Resize((224, 224)),
+    transforms.ToTensor(),
+    transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
+])
+
+# 4. Route racine (Vérification que l'API fonctionne)
+@app.get("/")
+def read_root():
+    return {"status": "online", "message": "API de détection de maladie du riz opérationnelle!"}
+
+# 5. Route de Prédiction (POST)
+@app.post("/predict")
+async def predict(file: UploadFile = File(...)):
+    try:
+        # Lire les octets de l'image envoyée
+        contents = await file.read()
+        image = Image.open(io.BytesIO(contents)).convert('RGB')
+        
+        # Appliquer les transformations
+        tensor_image = transform(image).unsqueeze(0).to(device)
+        
+        # Prédire avec le modèle
+        with torch.no_grad():
+            outputs = model(tensor_image)
+            probabilities = torch.nn.functional.softmax(outputs[0], dim=0)
+            confidence, predicted_idx = torch.max(probabilities, 0)
+            
+        predicted_class = class_names[predicted_idx.item()]
+        confidence_score = float(confidence.item())
+        
+        return JSONResponse(content={
+            "diagnostic": predicted_class,
+            "confiance": round(confidence_score * 100, 2),
+            "est_malade": True if predicted_class == "pyriculariose" else False,
+            "description": "Taches en forme de losange/fuseau avec un centre grisâtre." if predicted_class == "pyriculariose" else "Feuille saine."
+        })
+
+    except Exception as e:
+        return JSONResponse(content={"error": str(e)}, status_code=500)
