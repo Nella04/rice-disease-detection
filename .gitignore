@@ -1,0 +1,8 @@
+/model.pth
+/.dvc/storage/
+/mlflow.db
+/mlruns/
+/mlartifacts/
+
+__pycache__/
+*.py[cod]
