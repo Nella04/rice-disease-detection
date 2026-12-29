@@ -26,11 +26,19 @@ model.fc = nn.Linear(num_features, len(class_names))
 
 # --- CHEMIN DYNAMIQUE ---
 # Cherche model.pth dans le dossier courant, sinon dans /content/model.pth
-MODEL_PATH = "model.pth" if os.path.exists("model.pth") else "/content/model.pth"
+MODEL_PATH = os.getenv(
+    "MODEL_PATH",
+    next(
+        (path for path in ("models/model.pth", "model.pth", "/content/model.pth") if os.path.isfile(path)),
+        "models/model.pth",
+    ),
+)
+MODEL_LOADED = os.path.isfile(MODEL_PATH)
 
-model.load_state_dict(torch.load(MODEL_PATH, map_location=device))
+if MODEL_LOADED:
+    model.load_state_dict(torch.load(MODEL_PATH, map_location=device))
 model.to(device)
-model.eval() # Mode évaluation
+model.eval()  # Mode évaluation
 
 # 3. Définir les transformations d'image
 transform = transforms.Compose([
@@ -55,6 +63,8 @@ def read_root():
 # 5. Route de Prédiction (POST)
 @app.post("/predict")
 async def predict(file: UploadFile = File(...)):
+    if not MODEL_LOADED:
+        return JSONResponse(content={"error": f"Modèle introuvable : {MODEL_PATH}. Récupérez-le avec DVC."}, status_code=503)
     try:
         contents = await file.read()
         image = Image.open(io.BytesIO(contents)).convert('RGB')
