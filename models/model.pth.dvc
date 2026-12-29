@@ -1,0 +1,5 @@
+outs:
+- md5: 96801e24f2c765202edf5acd2f4e5d6e
+  size: 44782667
+  hash: md5
+  path: model.pth
