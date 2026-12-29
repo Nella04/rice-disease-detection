@@ -5,95 +5,186 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Détection de la Pyriculariose du Riz</title>
     <style>
+
+        * {
+            box-sizing: border-box;
+          }
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f7f6;
+            background: linear-gradient(135deg, #f2f7f1, #e6f0e5);
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             margin: 0;
-            padding: 20px;
+            padding: 30px 16px;
+            color: #26382c;
         }
+
+        /* Carte principale*/
+
         .card {
             background: #ffffff;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-            max-width: 450px;
+            padding: 36px;
+            border-radius: 20px;
+            box-shadow: 0 12px 40px rgba(31, 73, 45, 0.10);
+            max-width: 520px;
             width: 100%;
             text-align: center;
+            border: 1px solid #e8eee7;
         }
+
+        /* Titre et description */
+
         h1 {
-            font-size: 1.4rem;
-            color: #2c3e50;
-            margin-bottom: 10px;
+            font-size: 1.8rem;
+            color: #205b38;
+            margin: 0 0 12px;
+            font-weight: 700;
         }
+
         p.subtitle {
-            color: #7f8c8d;
-            font-size: 0.9rem;
-            margin-bottom: 20px;
+            color: #718078;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 28px;
         }
+
+        /* Importation de l'image */
+
         input[type="file"] {
             display: block;
-            margin: 0 auto 15px auto;
-            padding: 10px;
-            border: 2px dashed #bdc3c7;
-            border-radius: 8px;
+            margin: 0 auto 18px;
+            padding: 14px;
+            border: 2px dashed #a8c5ad;
+            border-radius: 12px;
             width: 100%;
-            box-sizing: border-box;
+            background: #f7faf7;
             cursor: pointer;
+            color: #53685a;
+            transition: border-color 0.3s, background 0.3s;
         }
+
+        input[type="file"]:hover {
+            border-color: #31834d;
+            background: #f0f7f1;
+        }
+
+        input[type="file"]:focus-visible {
+            outline: 3px solid #b8dfc1;
+            outline-offset: 3px;
+        }
+
+        /* Aperçu de l'image */
+
         #preview {
             max-width: 100%;
-            max-height: 250px;
-            border-radius: 8px;
-            margin: 15px auto;
+            max-height: 280px;
+            border-radius: 14px;
+            margin: 12px auto 22px;
             display: none;
-            object-fit: cover;
-            border: 1px solid #ddd;
+            object-fit: contain;
+            border: 1px solid #e2e9e2;
+            background: #f7faf7;
         }
+
+        /* Bouton d'analyse */
+
         button {
-            background-color: #27ae60;
+            background: linear-gradient(135deg, #2d9452, #217440);
             color: white;
             border: none;
-            padding: 12px 20px;
-            border-radius: 8px;
+            padding: 15px 22px;
+            border-radius: 12px;
             font-size: 1rem;
-            font-weight: bold;
+            font-weight: 600;
             cursor: pointer;
             width: 100%;
-            transition: background-color 0.3s;
+            transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+            box-shadow: 0 5px 14px rgba(45, 148, 82, 0.18);
         }
-        button:hover {
-            background-color: #219150;
-        }
-        button:disabled {
-            background-color: #95a5a6;
-            cursor: not-allowed;
-        }
-        #result {
-            margin-top: 20px;
-            padding: 15px;
-            border-radius: 8px;
-            display: none;
-            text-align: left;
-        }
-        .saine {
-            background-color: #e8f8f5;
-            border-left: 5px solid #27ae60;
-            color: #1e8449;
-        }
-        .malade {
-            background-color: #fdedec;
-            border-left: 5px solid #e74c3c;
-            color: #b03a2e;
-        }
-        .error {
-            background-color: #fef9e7;
-            border-left: 5px solid #f39c12;
-            color: #9a7d0a;
-        }
+
+button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(45, 148, 82, 0.25);
+}
+
+button:focus-visible {
+    outline: 3px solid #a8d9b5;
+    outline-offset: 3px;
+}
+
+button:disabled {
+    background: #9eaaa1;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* ================================
+   7. ZONE DES RESULTATS
+================================ */
+
+#result {
+    margin-top: 24px;
+    padding: 18px;
+    border-radius: 12px;
+    display: none;
+    text-align: left;
+    line-height: 1.7;
+    font-size: 0.95rem;
+}
+
+#result strong {
+    font-weight: 700;
+}
+
+.saine {
+    background: #edf8f0;
+    border-left: 5px solid #299653;
+    color: #236b3b;
+}
+
+.malade {
+    background: #fff0ef;
+    border-left: 5px solid #d95750;
+    color: #a83d38;
+}
+
+.error {
+    background: #fff8e9;
+    border-left: 5px solid #e4a52c;
+    color: #8b681d;
+}
+
+/* ================================
+   8. ADAPTATION AUX TELEPHONES
+================================ */
+
+@media (max-width: 600px) {
+    body {
+        padding: 18px 12px;
+        align-items: flex-start;
+    }
+
+    .card {
+        padding: 25px 20px;
+        border-radius: 16px;
+    }
+
+    h1 {
+        font-size: 1.5rem;
+    }
+
+    p.subtitle {
+        font-size: 0.9rem;
+    }
+
+    #preview {
+        max-height: 230px;
+    }
+}
+
     </style>
 </head>
 <body>
