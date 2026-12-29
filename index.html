@@ -1,280 +1,387 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Détection de la Pyriculariose du Riz</title>
-    <style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#173f32">
+  <meta name="description" content="RiceCare - Analyse intelligente des feuilles de riz pour détecter la pyriculariose.">
+  <title>RiceCare — Rice Disease Detection</title>
 
-        * {
-            box-sizing: border-box;
-          }
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #f2f7f1, #e6f0e5);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            padding: 30px 16px;
-            color: #26382c;
-        }
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
 
-        /* Carte principale*/
+  <link rel="stylesheet" href="./css/style.css">
 
-        .card {
-            background: #ffffff;
-            padding: 36px;
-            border-radius: 20px;
-            box-shadow: 0 12px 40px rgba(31, 73, 45, 0.10);
-            max-width: 520px;
-            width: 100%;
-            text-align: center;
-            border: 1px solid #e8eee7;
-        }
-
-        /* Titre et description */
-
-        h1 {
-            font-size: 1.8rem;
-            color: #205b38;
-            margin: 0 0 12px;
-            font-weight: 700;
-        }
-
-        p.subtitle {
-            color: #718078;
-            font-size: 0.95rem;
-            line-height: 1.6;
-            margin-bottom: 28px;
-        }
-
-        /* Importation de l'image */
-
-        input[type="file"] {
-            display: block;
-            margin: 0 auto 18px;
-            padding: 14px;
-            border: 2px dashed #a8c5ad;
-            border-radius: 12px;
-            width: 100%;
-            background: #f7faf7;
-            cursor: pointer;
-            color: #53685a;
-            transition: border-color 0.3s, background 0.3s;
-        }
-
-        input[type="file"]:hover {
-            border-color: #31834d;
-            background: #f0f7f1;
-        }
-
-        input[type="file"]:focus-visible {
-            outline: 3px solid #b8dfc1;
-            outline-offset: 3px;
-        }
-
-        /* Aperçu de l'image */
-
-        #preview {
-            max-width: 100%;
-            max-height: 280px;
-            border-radius: 14px;
-            margin: 12px auto 22px;
-            display: none;
-            object-fit: contain;
-            border: 1px solid #e2e9e2;
-            background: #f7faf7;
-        }
-
-        /* Bouton d'analyse */
-
-        button {
-            background: linear-gradient(135deg, #2d9452, #217440);
-            color: white;
-            border: none;
-            padding: 15px 22px;
-            border-radius: 12px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            width: 100%;
-            transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
-            box-shadow: 0 5px 14px rgba(45, 148, 82, 0.18);
-        }
-
-button:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 18px rgba(45, 148, 82, 0.25);
-}
-
-button:focus-visible {
-    outline: 3px solid #a8d9b5;
-    outline-offset: 3px;
-}
-
-button:disabled {
-    background: #9eaaa1;
-    cursor: not-allowed;
-    box-shadow: none;
-}
-
-/* ================================
-   7. ZONE DES RESULTATS
-================================ */
-
-#result {
-    margin-top: 24px;
-    padding: 18px;
-    border-radius: 12px;
-    display: none;
-    text-align: left;
-    line-height: 1.7;
-    font-size: 0.95rem;
-}
-
-#result strong {
-    font-weight: 700;
-}
-
-.saine {
-    background: #edf8f0;
-    border-left: 5px solid #299653;
-    color: #236b3b;
-}
-
-.malade {
-    background: #fff0ef;
-    border-left: 5px solid #d95750;
-    color: #a83d38;
-}
-
-.error {
-    background: #fff8e9;
-    border-left: 5px solid #e4a52c;
-    color: #8b681d;
-}
-
-/* ================================
-   8. ADAPTATION AUX TELEPHONES
-================================ */
-
-@media (max-width: 600px) {
-    body {
-        padding: 18px 12px;
-        align-items: flex-start;
-    }
-
-    .card {
-        padding: 25px 20px;
-        border-radius: 16px;
-    }
-
-    h1 {
-        font-size: 1.5rem;
-    }
-
-    p.subtitle {
-        font-size: 0.9rem;
-    }
-
-    #preview {
-        max-height: 230px;
-    }
-}
-
-    </style>
 </head>
+
 <body>
 
-<div class="card">
-    <h1>Diagnostic des feuilles de riz</h1>
-    <p class="subtitle">Importez une photo pour détecter la Pyriculariose</p>
+  <!-- NAVIGATION -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="#home" class="brand" aria-label="RiceCare accueil">
+        <span class="brand-icon"><i data-lucide="sprout"></i></span>
+        RiceCare
+      </a>
 
-    <input type="file" id="imageInput" accept="image/*">
-    <img id="preview" alt="Aperçu de la feuille de riz">
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="#home">Accueil</a>
+        <a href="#how-it-works">Fonctionnement</a>
+        <a href="#about">À propos</a>
+        <a href="#diagnostic" class="nav-cta">Analyser une feuille</a>
+      </nav>
+    </div>
+  </header>
 
-    <button id="predictBtn">Analyser l'image</button>
+  <main>
 
-    <div id="result"></div>
-</div>
+    <!-- HERO -->
+    <section class="hero" id="home">
+      <div class="container hero-grid">
 
-<script>
-    const API_URL = "https://rice-disease-detection-y5v7.onrender.com/predict";
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <i data-lucide="leaf"></i>
+            Rice Disease Detection
+          </div>
 
-    const imageInput = document.getElementById("imageInput");
-    const preview = document.getElementById("preview");
-    const predictBtn = document.getElementById("predictBtn");
-    const resultDiv = document.getElementById("result");
+          <h1>
+            Protect your rice.<br>
+            <span>Grow a better future.</span>
+          </h1>
 
-    // 1. Afficher l'aperçu de l'image sélectionnée
-    imageInput.addEventListener("change", () => {
-        const file = imageInput.files[0];
-        if (file) {
-            preview.src = URL.createObjectURL(file);
-            preview.style.display = "block";
-            resultDiv.style.display = "none";
-        }
-    });
+          <p>
+            Identifiez les signes de pyriculariose sur vos feuilles de riz
+            grâce à une analyse d'image assistée par intelligence artificielle.
+            Une première étape pour mieux surveiller la santé de vos cultures.
+          </p>
 
-    // 2. Envoyer l'image à l'API FastAPI sur Render
-    predictBtn.addEventListener("click", async () => {
-        const file = imageInput.files[0];
-        if (!file) {
-            showResult("error", "Veuillez d'abord sélectionner une image.");
-            return;
-        }
+          <a href="#diagnostic" class="primary-btn">
+            Commencer l'analyse
+            <i data-lucide="arrow-right"></i>
+          </a>
 
-        const formData = new FormData();
-        formData.append("file", file);
+          <div class="hero-note">
+            <i data-lucide="shield-check"></i>
+            Analyse basée sur un modèle de classification d'images.
+          </div>
+        </div>
 
-        predictBtn.disabled = true;
-        predictBtn.textContent = "Analyse en cours...";
-        resultDiv.style.display = "none";
+        <div class="hero-visual">
+          <svg class="hero-art" viewBox="0 0 500 460" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration de feuilles de riz">
+            <circle cx="250" cy="230" r="185" fill="#E8F0E3"/>
+            <circle cx="250" cy="230" r="145" fill="#D8E7D3"/>
+            <path d="M250 390C249 300 245 205 230 80" stroke="#477D54" stroke-width="7" stroke-linecap="round"/>
+            <path d="M247 320C180 282 124 220 105 143C183 154 235 218 247 320Z" fill="#6E9B64"/>
+            <path d="M244 278C299 226 343 163 348 92C277 121 245 186 244 278Z" fill="#39734D"/>
+            <path d="M251 375C304 337 350 284 369 221C302 235 262 289 251 375Z" fill="#83A96C"/>
+            <path d="M248 340C193 322 149 286 119 238" stroke="#D1E1C6" stroke-width="3" stroke-linecap="round"/>
+            <path d="M245 275C282 229 312 170 335 119" stroke="#BBD2AC" stroke-width="3" stroke-linecap="round"/>
+            <path d="M256 365C293 324 328 278 352 241" stroke="#D4E4C9" stroke-width="3" stroke-linecap="round"/>
+            <path d="M230 80C220 55 208 42 190 30" stroke="#477D54" stroke-width="5" stroke-linecap="round"/>
+            <path d="M348 92C365 66 381 55 402 50" stroke="#39734D" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="120" cy="112" r="9" fill="#D5A35E"/>
+            <circle cx="385" cy="153" r="7" fill="#D5A35E"/>
+            <circle cx="370" cy="335" r="10" fill="#D5A35E"/>
+            <path d="M95 352C117 336 140 333 158 342" stroke="#8EAA7A" stroke-width="4" stroke-linecap="round"/>
+            <path d="M354 60C367 45 386 41 400 45" stroke="#8EAA7A" stroke-width="4" stroke-linecap="round"/>
+          </svg>
 
-        try {
-            const response = await fetch(API_URL, {
-                method: "POST",
-                body: formData
-            });
+          <div class="floating-card top">
+            <div class="floating-icon"><i data-lucide="scan-search"></i></div>
+            <div>
+              <strong>Image analysis</strong>
+              <small>AI-assisted detection</small>
+            </div>
+          </div>
 
-            if (!response.ok) {
-                throw new Error(`Erreur serveur (${response.status})`);
-            }
+          <div class="floating-card bottom">
+            <div class="floating-icon"><i data-lucide="shield-check"></i></div>
+            <div>
+              <strong>Crop monitoring</strong>
+              <small>Rice leaf health</small>
+            </div>
+          </div>
+        </div>
 
-            const data = await response.json();
+      </div>
+    </section>
 
-            // 3. Afficher le résultat selon la réponse JSON de votre API
-            const statusClass = data.est_malade ? "malade" : "saine";
-            const titre = data.est_malade ? "⚠️ Plante malade (Pyriculariose)" : "✅ Plante saine";
+    <!-- HOW IT WORKS -->
+    <section class="section steps-section" id="how-it-works">
+      <div class="container">
 
-            showResult(
-                statusClass,
-                `<strong>${titre}</strong><br>
-           Confiance : <strong>${data.confiance}%</strong><br>
-           Détail : ${data.description}`
-            );
+        <div class="section-heading">
+          <div class="eyebrow">
+            <i data-lucide="workflow"></i>
+            Simple process
+          </div>
+          <h2>How does it work?</h2>
+          <p>
+            Trois étapes simples pour obtenir une première indication
+            sur l'état de santé d'une feuille de riz.
+          </p>
+        </div>
 
-        } catch (error) {
-            showResult(
-                "error",
-                `<strong>Erreur de connexion :</strong> ${error.message}<br>
-           <small>Note : Sur le plan gratuit de Render, le serveur peut mettre ~50 secondes à se réveiller lors de la première requête.</small>`
-            );
-        } finally {
-            predictBtn.disabled = false;
-            predictBtn.textContent = "Analyser l'image";
-        }
-    });
+        <div class="steps-grid">
 
-    function showResult(className, htmlContent) {
-        resultDiv.className = className;
-        resultDiv.innerHTML = htmlContent;
-        resultDiv.style.display = "block";
-    }
-</script>
+          <article class="step-card">
+            <div class="step-number">01 / UPLOAD</div>
+            <div class="step-icon"><i data-lucide="image-plus"></i></div>
+            <h3>Upload an image</h3>
+            <p>
+              Choisissez une photo nette d'une feuille de riz depuis
+              votre appareil.
+            </p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-number">02 / ANALYZE</div>
+            <div class="step-icon"><i data-lucide="brain-circuit"></i></div>
+            <h3>AI analysis</h3>
+            <p>
+              L'image est envoyée au modèle de classification qui
+              analyse les caractéristiques visibles de la feuille.
+            </p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-number">03 / RESULT</div>
+            <div class="step-icon"><i data-lucide="clipboard-check"></i></div>
+            <h3>Get your result</h3>
+            <p>
+              Consultez la classe prédite, le score de confiance
+              et la description retournée par le modèle.
+            </p>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- DIAGNOSTIC -->
+    <section class="section diagnostic-section" id="diagnostic">
+      <div class="container">
+
+        <div class="section-heading">
+          <div class="eyebrow">
+            <i data-lucide="microscope"></i>
+            Try RiceCare
+          </div>
+          <h2>Analyze your rice leaf</h2>
+          <p>
+            Importez une image de feuille de riz pour lancer l'analyse
+            avec notre modèle de détection.
+          </p>
+        </div>
+
+        <div class="diagnostic-wrapper">
+
+          <div class="diagnostic-title">
+            <h3>Upload your leaf image</h3>
+            <p>Ajoutez une image pour commencer le diagnostic.</p>
+          </div>
+
+          <input
+            type="file"
+            id="imageInput"
+            accept="image/jpeg,image/png,image/webp"
+          >
+
+          <div
+            class="drop-zone"
+            id="dropZone"
+            role="button"
+            tabindex="0"
+            aria-label="Choisir ou déposer une image de feuille de riz"
+          >
+            <div class="upload-icon">
+              <i data-lucide="cloud-upload"></i>
+            </div>
+
+            <h4>Drag and drop your image here</h4>
+            <p>Ou sélectionnez une image depuis votre appareil.</p>
+
+            <span class="browse-btn">
+              <i data-lucide="folder-open"></i>
+              Browse image
+            </span>
+
+            <p class="file-rules">
+              Formats acceptés : JPG, PNG, WEBP — Maximum : 10 MB
+            </p>
+          </div>
+
+          <!-- IMAGE PREVIEW -->
+          <div class="preview-container" id="previewContainer">
+            <div class="preview-header">
+              <strong id="fileName">Image sélectionnée</strong>
+              <button
+                class="remove-btn"
+                id="removeBtn"
+                type="button"
+                aria-label="Supprimer l'image"
+              >
+                <i data-lucide="x"></i>
+              </button>
+            </div>
+
+            <img
+              src=""
+              alt="Aperçu de la feuille de riz sélectionnée"
+              class="preview-image"
+              id="previewImage"
+            >
+          </div>
+
+          <button
+            class="primary-btn analyze-btn"
+            id="analyzeBtn"
+            type="button"
+            disabled
+          >
+            <i data-lucide="scan-search"></i>
+            Analyze image
+          </button>
+
+          <!-- STATUS -->
+          <div class="status-message" id="statusMessage" role="status" aria-live="polite"></div>
+
+          <!-- RESULT -->
+          <div class="result-card" id="resultCard" aria-live="polite">
+
+            <div class="result-top">
+              <div class="result-status-icon" id="resultStatusIcon">
+                <i data-lucide="check-circle"></i>
+              </div>
+
+              <div>
+                <small>Analysis result</small>
+                <h3 id="diagnosticName">Résultat</h3>
+              </div>
+            </div>
+
+            <div class="confidence-row">
+              <span>Model confidence</span>
+              <strong id="confidenceValue">0%</strong>
+            </div>
+
+            <div
+              class="progress-track"
+              role="progressbar"
+              aria-label="Score de confiance"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              id="confidenceTrack"
+            >
+              <div class="progress-fill" id="confidenceBar"></div>
+            </div>
+
+            <div class="result-description">
+              <strong>Model description</strong>
+              <p id="descriptionText"></p>
+            </div>
+
+            <div class="disclaimer">
+              <i data-lucide="alert-triangle"></i>
+              <p>
+                Ce résultat est une prédiction générée par un modèle
+                d'intelligence artificielle. Il ne constitue pas un
+                diagnostic agronomique définitif. En cas de doute,
+                demandez conseil à un spécialiste agricole.
+              </p>
+            </div>
+
+            <button class="reset-btn" id="resetBtn" type="button">
+              <i data-lucide="refresh-cw"></i>
+              Analyze another image
+            </button>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="section" id="about">
+      <div class="container about-grid">
+
+        <div class="about-illustration">
+          <svg viewBox="0 0 350 320" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration végétale">
+            <circle cx="175" cy="160" r="130" fill="#D9E8D2"/>
+            <path d="M175 275V78" stroke="#477D54" stroke-width="7" stroke-linecap="round"/>
+            <path d="M175 200C115 181 82 132 80 78C140 95 173 142 175 200Z" fill="#6E9B64"/>
+            <path d="M175 166C226 143 257 99 260 49C209 64 179 108 175 166Z" fill="#39734D"/>
+            <path d="M175 244C223 226 253 193 268 148C218 159 184 194 175 244Z" fill="#83A96C"/>
+            <path d="M175 200L101 94" stroke="#D4E4C9" stroke-width="3" stroke-linecap="round"/>
+            <path d="M175 166L245 65" stroke="#BBD2AC" stroke-width="3" stroke-linecap="round"/>
+            <path d="M175 244L255 160" stroke="#D4E4C9" stroke-width="3" stroke-linecap="round"/>
+            <path d="M108 270H242" stroke="#A6BD9B" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div class="about-copy">
+          <div class="eyebrow">
+            <i data-lucide="info"></i>
+            About the project
+          </div>
+
+          <h2>Technology for healthier rice crops.</h2>
+
+          <p>
+            RiceCare est une interface de démonstration développée
+            autour d'un modèle de classification d'images de feuilles
+            de riz.
+          </p>
+
+          <p>
+            Le modèle utilisé distingue deux catégories :
+            les feuilles présentant la pyriculariose et les feuilles
+            classées comme saines.
+          </p>
+
+          <ul class="about-points">
+            <li>
+              <i data-lucide="check-circle-2"></i>
+              Classification de deux catégories
+            </li>
+            <li>
+              <i data-lucide="check-circle-2"></i>
+              Analyse d'image par API
+            </li>
+            <li>
+              <i data-lucide="check-circle-2"></i>
+              Résultat accompagné d'un score de confiance
+            </li>
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container footer-content">
+      <div class="footer-brand">
+        <i data-lucide="sprout"></i>
+        RiceCare
+      </div>
+
+      <p>Rice Disease Detection — AI-assisted rice leaf analysis.</p>
+      <p>© 2026 RiceCare. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="./js/main.js"></script>
 
 </body>
 </html>
