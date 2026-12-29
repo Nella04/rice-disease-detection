@@ -1,0 +1,25 @@
+stages:
+  prepare:
+    cmd: python src/prepare_data.py --raw data/raw --out data --val-ratio ${data.val_ratio} --seed ${data.seed}
+    deps:
+      - data/raw
+      - src/prepare_data.py
+    params:
+      - data
+    outs:
+      - data/train
+      - data/val
+
+  train:
+    cmd: python src/train.py --data-dir data --output model.pth --epochs ${train.epochs} --lr ${train.lr} --batch-size ${train.batch_size}
+    deps:
+      - data/train
+      - data/val
+      - src/train.py
+    params:
+      - train
+    outs:
+      - model.pth
+    metrics:
+      - metrics.json:
+          cache: false

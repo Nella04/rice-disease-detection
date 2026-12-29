@@ -1,0 +1,64 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python src/prepare_data.py --raw data/raw --out data --val-ratio 0.2 
+      --seed 42
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: fc48cac5d5d90939d21a9030fe955b33.dir
+      size: 24656993
+      nfiles: 168
+    - path: src/prepare_data.py
+      hash: md5
+      md5: c0f15e9a205db2a90d80e6e494c33761
+      size: 2153
+    params:
+      params.yaml:
+        data:
+          val_ratio: 0.2
+          seed: 42
+    outs:
+    - path: data/train
+      hash: md5
+      md5: 67e76d129dd2d99c160563d69852ba1c.dir
+      size: 20013008
+      nfiles: 134
+    - path: data/val
+      hash: md5
+      md5: 63f71d822b17b0a9323b95513ce400cb.dir
+      size: 4643985
+      nfiles: 34
+  train:
+    cmd: python src/train.py --data-dir data --output model.pth --epochs 15 --lr
+      0.001 --batch-size 32
+    deps:
+    - path: data/train
+      hash: md5
+      md5: 67e76d129dd2d99c160563d69852ba1c.dir
+      size: 20013008
+      nfiles: 134
+    - path: data/val
+      hash: md5
+      md5: 63f71d822b17b0a9323b95513ce400cb.dir
+      size: 4643985
+      nfiles: 34
+    - path: src/train.py
+      hash: md5
+      md5: 14102498bfd11a2cf8fbb90bc27c5ce7
+      size: 6080
+    params:
+      params.yaml:
+        train:
+          epochs: 15
+          lr: 0.001
+          batch_size: 32
+    outs:
+    - path: metrics.json
+      hash: md5
+      md5: 75b9c04c1d9f62dd2189bcaef327fa0f
+      size: 70
+    - path: model.pth
+      hash: md5
+      md5: 04657b2fc0ac817395df305b3ffd20d4
+      size: 44780939
