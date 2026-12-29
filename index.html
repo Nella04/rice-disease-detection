@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Détection de la Pyriculariose du Riz</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .card {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+        }
+        h1 {
+            font-size: 1.4rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        p.subtitle {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+        input[type="file"] {
+            display: block;
+            margin: 0 auto 15px auto;
+            padding: 10px;
+            border: 2px dashed #bdc3c7;
+            border-radius: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            cursor: pointer;
+        }
+        #preview {
+            max-width: 100%;
+            max-height: 250px;
+            border-radius: 8px;
+            margin: 15px auto;
+            display: none;
+            object-fit: cover;
+            border: 1px solid #ddd;
+        }
+        button {
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #219150;
+        }
+        button:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            text-align: left;
+        }
+        .saine {
+            background-color: #e8f8f5;
+            border-left: 5px solid #27ae60;
+            color: #1e8449;
+        }
+        .malade {
+            background-color: #fdedec;
+            border-left: 5px solid #e74c3c;
+            color: #b03a2e;
+        }
+        .error {
+            background-color: #fef9e7;
+            border-left: 5px solid #f39c12;
+            color: #9a7d0a;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>Diagnostic des feuilles de riz</h1>
+    <p class="subtitle">Importez une photo pour détecter la Pyriculariose</p>
+
+    <input type="file" id="imageInput" accept="image/*">
+    <img id="preview" alt="Aperçu de la feuille de riz">
+
+    <button id="predictBtn">Analyser l'image</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+    const API_URL = "https://rice-disease-detection-y5v7.onrender.com/predict";
+
+    const imageInput = document.getElementById("imageInput");
+    const preview = document.getElementById("preview");
+    const predictBtn = document.getElementById("predictBtn");
+    const resultDiv = document.getElementById("result");
+
+    // 1. Afficher l'aperçu de l'image sélectionnée
+    imageInput.addEventListener("change", () => {
+        const file = imageInput.files[0];
+        if (file) {
+            preview.src = URL.createObjectURL(file);
+            preview.style.display = "block";
+            resultDiv.style.display = "none";
+        }
+    });
+
+    // 2. Envoyer l'image à l'API FastAPI sur Render
+    predictBtn.addEventListener("click", async () => {
+        const file = imageInput.files[0];
+        if (!file) {
+            showResult("error", "Veuillez d'abord sélectionner une image.");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        predictBtn.disabled = true;
+        predictBtn.textContent = "Analyse en cours...";
+        resultDiv.style.display = "none";
+
+        try {
+            const response = await fetch(API_URL, {
+                method: "POST",
+                body: formData
+            });
+
+            if (!response.ok) {
+                throw new Error(`Erreur serveur (${response.status})`);
+            }
+
+            const data = await response.json();
+
+            // 3. Afficher le résultat selon la réponse JSON de votre API
+            const statusClass = data.est_malade ? "malade" : "saine";
+            const titre = data.est_malade ? "⚠️ Plante malade (Pyriculariose)" : "✅ Plante saine";
+
+            showResult(
+                statusClass,
+                `<strong>${titre}</strong><br>
+           Confiance : <strong>${data.confiance}%</strong><br>
+           Détail : ${data.description}`
+            );
+
+        } catch (error) {
+            showResult(
+                "error",
+                `<strong>Erreur de connexion :</strong> ${error.message}<br>
+           <small>Note : Sur le plan gratuit de Render, le serveur peut mettre ~50 secondes à se réveiller lors de la première requête.</small>`
+            );
+        } finally {
+            predictBtn.disabled = false;
+            predictBtn.textContent = "Analyser l'image";
+        }
+    });
+
+    function showResult(className, htmlContent) {
+        resultDiv.className = className;
+        resultDiv.innerHTML = htmlContent;
+        resultDiv.style.display = "block";
+    }
+</script>
+
+</body>
+</html>
