@@ -14,7 +14,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # 5. Copier le code de l'API et le modèle entraîné
 COPY main.py .
-COPY model.pth .
+
+COPY capture_monitoring.py .
+COPY monitoring_dashboard.py .
+COPY model.pth 
 
 # 6. Exposer le port 8000 pour FastAPI
 EXPOSE 8000
