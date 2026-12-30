@@ -17,7 +17,7 @@ COPY main.py .
 
 COPY capture_monitoring.py .
 COPY monitoring_dashboard.py .
-COPY model.pth 
+COPY model.pth .
 
 # 6. Exposer le port 8000 pour FastAPI
 EXPOSE 8000
